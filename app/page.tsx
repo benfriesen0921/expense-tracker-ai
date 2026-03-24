@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useState } from 'react';
 import { useExpenses } from '@/hooks/useExpenses';
 import { computeStats } from '@/lib/utils';
 import { generateSeedData } from '@/lib/seedData';
@@ -9,12 +9,14 @@ import SummaryCards from '@/components/SummaryCards';
 import SpendingChart from '@/components/SpendingChart';
 import CategoryBreakdown from '@/components/CategoryBreakdown';
 import RecentExpenses from '@/components/RecentExpenses';
+import ExportModal from '@/components/ExportModal';
 import Link from 'next/link';
-import { PlusCircle, Sparkles } from 'lucide-react';
+import { PlusCircle, Sparkles, FileDown } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { expenses, isLoaded, addExpense } = useExpenses();
+  const { expenses, isLoaded } = useExpenses();
   const stats = useMemo(() => computeStats(expenses), [expenses]);
+  const [showExport, setShowExport] = useState(false);
 
   function loadSampleData() {
     const seed = generateSeedData();
@@ -38,12 +40,22 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-sm text-gray-500 mt-0.5">Your financial overview</p>
         </div>
-        <Link
-          href="/add"
-          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
-        >
-          <PlusCircle size={16} /> Add Expense
-        </Link>
+        <div className="flex items-center gap-2">
+          {expenses.length > 0 && (
+            <button
+              onClick={() => setShowExport(true)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+            >
+              <FileDown size={16} /> Export Data
+            </button>
+          )}
+          <Link
+            href="/add"
+            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <PlusCircle size={16} /> Add Expense
+          </Link>
+        </div>
       </div>
 
       {/* Empty state */}
@@ -86,6 +98,10 @@ export default function DashboardPage() {
 
           <RecentExpenses expenses={expenses} />
         </>
+      )}
+
+      {showExport && (
+        <ExportModal expenses={expenses} onClose={() => setShowExport(false)} />
       )}
     </div>
   );
