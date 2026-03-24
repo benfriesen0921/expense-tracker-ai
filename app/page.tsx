@@ -2,7 +2,7 @@
 
 import { useMemo, useCallback } from 'react';
 import { useExpenses } from '@/hooks/useExpenses';
-import { computeStats } from '@/lib/utils';
+import { computeStats, exportToCSV } from '@/lib/utils';
 import { generateSeedData } from '@/lib/seedData';
 import { saveExpenses } from '@/lib/storage';
 import SummaryCards from '@/components/SummaryCards';
@@ -10,10 +10,10 @@ import SpendingChart from '@/components/SpendingChart';
 import CategoryBreakdown from '@/components/CategoryBreakdown';
 import RecentExpenses from '@/components/RecentExpenses';
 import Link from 'next/link';
-import { PlusCircle, Sparkles } from 'lucide-react';
+import { PlusCircle, Sparkles, Download } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { expenses, isLoaded, addExpense } = useExpenses();
+  const { expenses, isLoaded } = useExpenses();
   const stats = useMemo(() => computeStats(expenses), [expenses]);
 
   function loadSampleData() {
@@ -38,12 +38,22 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-sm text-gray-500 mt-0.5">Your financial overview</p>
         </div>
-        <Link
-          href="/add"
-          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
-        >
-          <PlusCircle size={16} /> Add Expense
-        </Link>
+        <div className="flex items-center gap-2">
+          {expenses.length > 0 && (
+            <button
+              onClick={() => exportToCSV(expenses)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
+            >
+              <Download size={16} /> Export Data
+            </button>
+          )}
+          <Link
+            href="/add"
+            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <PlusCircle size={16} /> Add Expense
+          </Link>
+        </div>
       </div>
 
       {/* Empty state */}
